@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Senna Optimizer • Admin</title>
+<style>
+body{background:#0e0e0e;color:white;font-family:Arial}
+input,select,button{padding:8px;margin:5px;border-radius:4px}
+button{background:#e74c3c;color:white;border:0}
+.key{padding:10px;margin:5px;border-radius:6px;font-weight:bold}
+.daily{background:#1e90ff}
+.weekly{background:#2ecc71}
+.monthly{background:#f1c40f;color:black}
+.quarterly{background:#9b59b6}
+.lifetime{background:#e74c3c}
+</style>
+</head>
+<body>
+
+<h2>🔐 LOGIN</h2>
+<input id="u" placeholder="user">
+<input id="p" placeholder="pass" type="password">
+<button onclick="login()">Entrar</button>
+
+<div id="panel" style="display:none">
+
+<h2>⚙️ GERAR KEYS</h2>
+<select id="type">
+<option>daily</option>
+<option>weekly</option>
+<option>monthly</option>
+<option>quarterly</option>
+<option>lifetime</option>
+</select>
+<input id="amount" type="number" value="1">
+<button onclick="gen()">Gerar</button>
+
+<h2>📜 KEYS</h2>
+<div id="keys"></div>
+
+</div>
+
+<script>
+let logged=false
+
+function login(){
+fetch("/login",{method:"POST",headers:{'Content-Type':'application/json'},
+body:JSON.stringify({user:u.value,pass:p.value})})
+.then(r=>r.json()).then(d=>{
+ if(d.ok){panel.style.display="block"}
+ else alert("Login inválido")
+})
+}
+
+function gen(){
+fetch("/generate",{method:"POST",headers:{'Content-Type':'application/json'},
+body:JSON.stringify({type:type.value,amount:amount.value})})
+.then(()=>load())
+}
+
+function del(k){
+fetch("/delete",{method:"POST",headers:{'Content-Type':'application/json'},
+body:JSON.stringify({key:k})}).then(()=>load())
+}
+
+function load(){
+fetch("/keys").then(r=>r.json()).then(d=>{
+ let k=document.getElementById("keys")
+ k.innerHTML=""
+ for(let x in d){
+  let div=document.createElement("div")
+  div.className="key "+d[x].type
+  div.innerHTML=x+" <button onclick=\"del('"+x+"')\">X</button>"
+  k.appendChild(div)
+ }
+})
+}
+</script>
+
+</body>
+</html>
